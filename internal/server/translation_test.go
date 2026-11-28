@@ -117,6 +117,31 @@ func TestTranslation(t *testing.T) {
 		t.Error("the original is not shown when asked for")
 	}
 
+	// It can be exported in either; the page offers both.
+	export := func(query string) (int, string) {
+		resp := a.call("GET", "/api/v1/entries/1/export?"+query, nil, nil)
+		body, _ := io.ReadAll(resp.Body)
+		return resp.StatusCode, string(body)
+	}
+	if _, md := export("format=md&version=translation"); !strings.Contains(md, "# Witaj serdecznie") || !strings.Contains(md, "Krótki fragment.") || strings.Contains(md, "Short excerpt.") {
+		t.Errorf("markdown export of the translation:\n%s", md)
+	}
+	if _, md := export("format=md"); !strings.Contains(md, "# Hello & welcome") || !strings.Contains(md, "Short excerpt.") {
+		t.Errorf("markdown export of the original:\n%s", md)
+	}
+	if code, _ := export("format=epub&version=translation"); code != http.StatusOK {
+		t.Errorf("EPUB export of the translation: status %d", code)
+	}
+	if code, _ := export("format=md&version=other"); code != http.StatusBadRequest {
+		t.Errorf("export of an unknown version: status %d", code)
+	}
+	if code := a.call("GET", "/api/v1/entries/2/export?format=md&version=translation", nil, nil).StatusCode; code != http.StatusNotFound {
+		t.Errorf("export of a translation that is not there: status %d", code)
+	}
+	if !strings.Contains(html, "version=translation") || !strings.Contains(html, "<h3>Polish translation</h3>") {
+		t.Error("the export sheet does not offer the translation")
+	}
+
 	// A fuller copy of the article replaces its text, so the translation of the old text goes.
 	a.call("POST", "/api/v1/entries/2/translation", nil, nil)
 	second := pending().Entries[0]

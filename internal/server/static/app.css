@@ -314,6 +314,7 @@ dialog.sheet[open] { animation: rise .22s cubic-bezier(.2, .8, .2, 1); }
 @keyframes rise { from { transform: translateY(40px); opacity: 0; } }
 @media (min-width: 620px) { dialog.sheet { margin: auto; border-radius: 20px; padding-bottom: 18px; } }
 .sheet h2 { margin-bottom: 14px; font-size: 1.2rem; font-weight: 700; }
+.sheet h3 { margin-bottom: -4px; padding: 0 2px; font-size: .82rem; font-weight: 600; color: var(--muted); }
 .sheet > * + *, .sheet form > * + * { margin-top: 12px; }
 .sheet label { display: grid; gap: 5px; font-size: .82rem; font-weight: 600; color: var(--muted); }
 .sheet label small { font-weight: 400; }

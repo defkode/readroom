@@ -181,7 +181,7 @@ All under `/api/v1`, JSON, `Authorization: Bearer $READROOM_TOKEN`.
 | `DELETE /entries/{id}/preserve` | delete that local copy (text and images) and return the article; it is not fetched again unless asked for |
 | `POST /entries/mark-read` | optional `{feed_id}` or `{category}`; `{through: id}` limits it to that article and those below it (older ones, or with `order: "arrival"` those that arrived earlier); returns `{marked, ids}` |
 | `POST /entries/mark-unread` | `{ids}` — undoes a mark-read |
-| `GET /entries/{id}/export?format=epub\|md` | |
+| `GET /entries/{id}/export?format=epub\|md` | `version=translation` exports the article as translated (404 when it has no translation) |
 | `GET/POST /readlists` · `GET/PATCH/DELETE /readlists/{id}` | |
 | `PUT/DELETE /readlists/{id}/entries/{entry}` | add / remove |
 | `GET /readlists/{id}/export?format=epub\|md` | one book, one chapter per article |

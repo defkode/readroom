@@ -670,6 +670,27 @@ func (s *Server) apiExportEntry(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, err)
 		return
 	}
+	// version=translation exports the article as translated: its title, summary
+	// and text, with everything else — images, source, dates — as in the original.
+	switch version := r.URL.Query().Get("version"); version {
+	case "", "original":
+	case "translation":
+		t, err := s.Store.Translation(r.Context(), e.ID)
+		if err != nil {
+			s.fail(w, err)
+			return
+		}
+		e.CleanHTML, e.Language = &t.Content, t.Language
+		if t.Title != "" {
+			e.Title = t.Title
+		}
+		if t.Summary != "" {
+			e.Summary = t.Summary
+		}
+	default:
+		writeError(w, http.StatusBadRequest, "version must be original or translation")
+		return
+	}
 	s.writeExport(w, r, e.Title, []*store.Entry{e})
 }
 

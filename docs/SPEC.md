@@ -482,6 +482,10 @@ The paragraph rule is a heuristic and can misjudge unusually structured feeds.
   link and embedded preserved images; WebP is converted to PNG; images that were never downloaded are
   left out).
 - **Markdown** with YAML front matter, for one article or a readlist.
+- **A translated article exports in either language:** its Export sheet lists the translation and
+  the original, each as EPUB and Markdown (`?version=translation` on the article's export). The
+  translation brings its title, summary and text; the EPUB is marked with its language. A readlist
+  is exported in the original.
 - **Print:** printing an article from the browser (or saving it as a PDF) gives the article alone,
   in dark ink on white whatever the theme: no navigation, buttons, reading status, player or
   offers. The AI summary stays if it is unfolded. In their place the page gains what paper lacks —
@@ -649,8 +653,8 @@ token: `Authorization: Bearer <token>` for the API, a cookie set by the login pa
   and markup inside tables beyond text is lost.
 - Translations are made only while the owner's desktop is on, like summaries, and take a local model
   about a minute for a short article.
-- Only the article page is translated: lists, search, exports (EPUB, Markdown), print's file name and
-  the spoken version all use the original. Text that sits directly beside block elements in unusual
+- Only the article page and an article's own export are translated: lists, search, a readlist's
+  export and print's file name all use the original. Text that sits directly beside block elements in unusual
   markup is translated as its own piece, without the context of its neighbours.
 - A translation is as good as the model that made it; nothing checks it beyond its shape.
 - A recording is read into memory whole to be served (a few MB each); fine for one listener.

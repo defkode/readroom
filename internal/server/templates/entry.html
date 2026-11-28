@@ -102,6 +102,14 @@
 
 <dialog id="export-dialog" class="sheet">
   <h2>Export article</h2>
+  {{if eq .Entry.Translation "ready"}}
+  <h3>{{.Translation.Language}} translation</h3>
+  <ul class="list">
+    <li><a href="/api/v1/entries/{{.Entry.ID}}/export?format=epub&amp;version=translation" download>{{icon "download"}}<span>EPUB <small>for reMarkable and e-readers</small></span></a></li>
+    <li><a href="/api/v1/entries/{{.Entry.ID}}/export?format=md&amp;version=translation" download>{{icon "download"}}<span>Markdown</span></a></li>
+  </ul>
+  <h3>Original</h3>
+  {{end}}
   <ul class="list">
     <li><a href="/api/v1/entries/{{.Entry.ID}}/export?format=epub" download>{{icon "download"}}<span>EPUB <small>for reMarkable and e-readers</small></span></a></li>
     <li><a href="/api/v1/entries/{{.Entry.ID}}/export?format=md" download>{{icon "download"}}<span>Markdown</span></a></li>

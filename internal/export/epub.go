@@ -86,6 +86,17 @@ func EPUB(ctx context.Context, w io.Writer, title string, entries []*store.Entry
 		return err
 	}
 
+	// The book is in the language its articles share, as far as that is known.
+	language := "en"
+	for i, e := range entries {
+		if i == 0 && e.Language != "" {
+			language = e.Language
+		} else if e.Language != language {
+			language = "en"
+			break
+		}
+	}
+
 	images := map[string]string{} // sha -> file name inside OEBPS/img
 	var manifest, spine, nav strings.Builder
 	for i, e := range entries {
@@ -157,7 +168,7 @@ func EPUB(ctx context.Context, w io.Writer, title string, entries []*store.Entry
 <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
 <dc:identifier id="uid">urn:readroom:`+id+`</dc:identifier>
 <dc:title>`+xmlEsc(title)+`</dc:title>
-<dc:language>en</dc:language>
+<dc:language>`+xmlEsc(language)+`</dc:language>
 <dc:creator>readroom</dc:creator>
 <meta property="dcterms:modified">`+time.Now().UTC().Format(store.TimeFormat)+`</meta>
 </metadata>
