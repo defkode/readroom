@@ -369,7 +369,7 @@ func TestFeedLifecycle(t *testing.T) {
 	}
 
 	// Every page renders.
-	for _, path := range []string{"/", "/?view=all", "/?view=starred", "/?feed_id=1", "/?category=Reading", "/?q=hello",
+	for _, path := range []string{"/", "/?view=unread", "/?view=all", "/?view=starred", "/?feed_id=1", "/?category=Reading", "/?q=hello",
 		fmt.Sprintf("/?readlist_id=%d", rl.ID), "/browse", "/feeds", "/readlists", fmt.Sprintf("/entries/%d", newID),
 		"/manifest.webmanifest", "/icon/192.png", "/static/app.css", "/login"} {
 		req, _ := http.NewRequest("GET", a.url+path, nil)
@@ -385,6 +385,14 @@ func TestFeedLifecycle(t *testing.T) {
 				t.Errorf("GET %s: got %d, want redirect", path, resp.StatusCode)
 			}
 			continue
+		}
+		// Home leads to the categories, and to everything only through its search.
+		if path == "/" && (!bytes.Contains(page, []byte(`<a class="rowbtn" href="/?category=Reading">`)) ||
+			!bytes.Contains(page, []byte("Search all articles")) || bytes.Contains(page, []byte(`id="entries"`))) {
+			t.Errorf("GET %s: expected the categories and a search, not a list of articles", path)
+		}
+		if path == "/?view=unread" && !bytes.Contains(page, []byte(`id="views"`)) {
+			t.Errorf("GET %s: expected the list of everything unread", path)
 		}
 		// The list marks model-written summaries and falls back to the feed's teaser.
 		if path == "/?view=all" && (!bytes.Contains(page, []byte(`class="ai"`)) || !bytes.Contains(page, []byte("A greeting.")) ||
@@ -807,7 +815,7 @@ func TestReadingPosition(t *testing.T) {
 		return string(body)
 	}
 	if html := page("/"); !strings.Contains(html, "Continue reading") || !strings.Contains(html, "42% read") {
-		t.Fatal("the Unread list does not offer the half-read article")
+		t.Fatal("Home does not offer the half-read article")
 	}
 	if html := page("/entries/1"); !strings.Contains(html, `data-position="0.42"`) || !strings.Contains(html, "You stopped reading at 42%") {
 		t.Fatal("the article does not offer to go on from 42%")

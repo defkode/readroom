@@ -1,0 +1,26 @@
+{{define "content"}}
+{{template "lead" .}}
+{{/* Searching everything starts here and lands in the list of all articles (see app.js). */}}
+<div class="filters">
+  <form class="search" action="/" method="get" role="search" data-go>
+    <input type="hidden" name="view" value="all">
+    {{icon "search"}}<input type="search" name="q" placeholder="Search all articles" aria-label="Search all articles">
+  </form>
+</div>
+{{if .Groups}}
+<h2 class="section first">Categories</h2>
+<ul class="list home">
+  {{range .Groups}}
+  <li><a class="rowbtn" href="/?category={{.Category}}">
+    <span class="body">
+      <span class="title">{{if .Category}}{{.Category}}{{else}}Uncategorised{{end}}</span>
+      <span class="sub">{{range $i, $f := .Feeds}}{{if $i}}, {{end}}{{$f.Title}}{{end}}</span>
+    </span>
+    {{if .Unread}}<b>{{.Unread}}</b>{{end}}{{icon "chevron"}}
+  </a></li>
+  {{end}}
+</ul>
+{{else}}
+<p class="empty">No feeds yet. Subscribe to one under Manage feeds.</p>
+{{end}}
+{{end}}

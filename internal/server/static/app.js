@@ -577,7 +577,14 @@ window.readroomBoot = (signal, soft) => {
   // never replaced, so the field keeps its focus, its caret and a phone its
   // keyboard. Typing filters after a second's pause; Enter, emptying the field
   // and choosing a period filter at once.
-  const filterForm = document.querySelector('form.search');
+  // Home has no list of its own to filter: its search opens the list of all articles.
+  const homeSearch = document.querySelector('form.search[data-go]');
+  if (homeSearch) on(homeSearch, 'submit', (e) => {
+    e.preventDefault();
+    const q = homeSearch.q.value.trim();
+    if (q) readroomNav.go('/?' + new URLSearchParams({ view: 'all', q }));
+  });
+  const filterForm = document.querySelector('form.search:not([data-go])');
   if (filterForm) {
     const picked = () => filterForm.q.value.trim() + '\n' + filterForm.period.value;
     let shown = picked(), timer, turn = 0;

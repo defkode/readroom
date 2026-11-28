@@ -152,7 +152,7 @@ from an image to its entries. After a migration the database is vacuumed and ana
 - A failing feed is retried less and less often: the interval doubles with each failure, up to once a
   day. "Refresh now" and "Retry" ignore that.
 - A permanent redirect (301, 308) updates the stored address by itself.
-- Broken feeds are shown where they will be seen: a notice at the top of the main Unread list (it can
+- Broken feeds are shown where they will be seen: a notice at the top of Home (it can
   be dismissed per device and returns when the set of broken feeds changes), a "Needs attention"
   section at the top of Manage feeds with Retry, the feed's name in red in the sidebar, and a dot on
   the way to Manage feeds. Nothing is disabled or deleted automatically.
@@ -418,6 +418,11 @@ The paragraph rule is a heuristic and can misjudge unusually structured feeds.
 
 ### Reading, organising, searching
 
+- **Home** (`/`) is where the reader opens: the categories, each with its feeds' names and its
+  unread count, leading to that category's articles. There is no top-level "Unread" or "All
+  articles" any more — one list of everything was not a list the owner read. Home also carries
+  "Continue reading", the notice about broken feeds, and a search of all articles, which lands in
+  the list of everything (`/?view=all&q=…`; `/?view=unread` still answers too).
 - Views: Unread, All, Starred; by feed, by category, by readlist, each tab showing how many articles
   it holds. Unread lists show what arrived in the reader last first (and, within one fetch, the newest
   first), so a newly added feed's articles sit together at the top instead of being scattered among
@@ -435,7 +440,7 @@ The paragraph rule is a heuristic and can misjudge unusually structured feeds.
     stopped reading at 43%", with Continue there and Dismiss. It does not scroll by itself. While
     the question stands, the kept position only moves forward, so looking at the top loses nothing;
     scrolling to that place or past it answers the question.
-  - The main Unread list starts with **Continue reading**: up to three such articles, the one read
+  - Home starts with **Continue reading**: up to three such articles, the one read
     last first, each with its percentage and a ✕ that takes it off (its position goes back to 0).
     That is the way back to an article which opening has already taken out of Unread.
 - Lists and articles show an estimated reading time (about 1,400 characters a minute, from the best
@@ -500,9 +505,9 @@ The paragraph rule is a heuristic and can misjudge unusually structured feeds.
 ## 5. Web app
 
 - Installable (manifest, icons); bottom tab bar on phones, sidebar from 900 px up, which can be hidden (remembered per device). In the sidebar, Manage feeds, Manage readlists and Display sit in one Settings menu next to the name, and Sign out at the foot; on a phone they are a tab and a section of the Feeds page.
-- A category in the feed list (the sidebar, and the Feeds tab on a phone) folds away with the arrow on
-  its line; its name still leads to the category's articles. Folded, it shows the category's unread
-  count. Everything starts unfolded, and which ones are folded is remembered per device. Categories
+- A category in the feed list (the sidebar, and the Feeds tab on a phone) is a row like the feeds
+  under it: its name and unread count lead to the category's articles, highlighted when that is the
+  list shown. Only the arrow at the end of the row folds it away. Everything starts unfolded, and which ones are folded is remembered per device. Categories
   are in alphabetical order, with the feeds that have none after them, under "Uncategorised".
 - **Themes:** light and dark in neutral greys with a blue accent, after macOS; no others. The default follows
   the system. Colours are deliberately low-contrast with a muted accent — the first version (pure
@@ -577,7 +582,7 @@ token: `Authorization: Bearer <token>` for the API, a cookie set by the login pa
 | Articles expire per feed after a year by default, with "forever" as a choice (after HEY's per-contact recycling) | the database would otherwise only grow; what is worth keeping is starred, put in a readlist or given a local copy, and those never expire |
 | Light and dark themes are neutral greys with a blue accent; the warm sepia theme was removed (2026-11-15) | the owner disliked the brown, paper-like palette and prefers macOS-style greys; a device that had sepia chosen falls back to following the system |
 | Stylesheet and scripts are linked by a content version and cached for good; text responses are gzipped | on a small server every page view re-downloaded 55 KB of assets and an uncompressed 64 KB page through the Tailscale proxy, about half a second per click |
-| A feed is reported as broken only after 3 failed fetches in a row, on the Unread list rather than only in Manage feeds | one timeout is not news; and the place the owner looks every day is the only place a silent failure gets noticed |
+| A feed is reported as broken only after 3 failed fetches in a row, on Home rather than only in Manage feeds | one timeout is not news; and the place the owner looks every day is the only place a silent failure gets noticed |
 | Adding a feed validates first and finds the feed from a page address | a mistyped address used to leave a dead feed behind, and guessing `/feed.xml` by hand was the common way to mistype |
 | Unwanted articles are hidden, not deleted, and hiding touches nothing else | a deleted article would come back as new on the next fetch; leaving its star and readlists alone makes "Show again" an exact undo |
 | Unread is ordered by arrival, not publication, and a new feed brings only its recent articles as unread | in publication order a new feed's backlog was scattered deep in the list and missed; in arrival order a whole backlog would push everything else down |
@@ -628,6 +633,7 @@ token: `Authorization: Bearer <token>` for the API, a cookie set by the login pa
 | The period filter is three fixed spans in the search field, not a date range | the owner asked for today, last week, last month; a native select costs no extra row on a phone |
 | Feed settings ride in the OPML export as namespaced attributes, not in a format of our own | the owner moved their feeds to a second instance and lost every per-feed switch; OPML is extensible this way, and the file stays a plain feed list for any other reader |
 | Reset database asks for the word "reset" to be typed, in the sheet and in the API | the one action that destroys everything should not be one stray tap or one mistyped request away; the owner wanted it for starting a trial instance over |
+| Home lists the categories; the top-level Unread and All articles links are gone | the owner never used one list of everything ("chaos") and wants to ask "what is new in AI?", "in Ruby?"; a category was already a list with tabs, search and period, but its name looked like a heading, so it now looks and behaves like a row |
 | Testing phase: preview locally, deploy and commit only on request | the instance in use keeps a stable version while the UI is being tried out |
 
 ## 9. Known limitations and open questions

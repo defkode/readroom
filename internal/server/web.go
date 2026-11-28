@@ -41,7 +41,7 @@ func (s *Server) loadTemplates() {
 		},
 	}
 	s.pages = map[string]*template.Template{}
-	for _, page := range []string{"entries", "browse", "entry", "feeds", "readlists", "login"} {
+	for _, page := range []string{"home", "entries", "browse", "entry", "feeds", "readlists", "login"} {
 		s.pages[page] = template.Must(template.New("layout.html").Funcs(funcs).
 			ParseFS(templateFS, "templates/layout.html", "templates/"+page+".html"))
 	}
@@ -262,8 +262,8 @@ type entriesPage struct {
 	Unread     int64           // how many articles "mark all as read" would mark
 	Feed       *store.Feed     // set when the list is one feed, whose settings can be opened here
 	List       *store.Readlist // set when the list is one readlist, which can be renamed, exported and deleted here
-	Notice     bool            // the main Unread list: the place to say that feeds have stopped updating
-	Reading    []*store.Entry  // articles begun and not finished, offered on the main Unread list
+	Notice     bool            // the list of everything unread says, like Home, that feeds have stopped updating
+	Reading    []*store.Entry  // articles begun and not finished, offered there too
 	HiddenView bool            // the list of hidden articles, whose rows offer to show them again
 	ByArrival  bool            // the list is in arrival order, which "this and older" must follow
 	Saved      bool            // the list of saved articles, which is where another is saved
@@ -320,7 +320,7 @@ func (l *listing) link(extra url.Values) string {
 // listingFor works out the list a request asks for: first its scope, then its view.
 func (s *Server) listingFor(ctx context.Context, q url.Values) (*listing, error) {
 	l := &listing{filter: entryFilter(q), view: q.Get("view"), scope: url.Values{},
-		title: "Unread", tab: "unread", active: "view:unread", empty: "Nothing here yet."}
+		title: "Unread", tab: "home", active: "view:unread", empty: "Nothing here yet."}
 	f := &l.filter
 	f.Limit = 40
 	if f.Since != "" {
@@ -389,7 +389,7 @@ func (s *Server) listingFor(ctx context.Context, q url.Values) (*listing, error)
 			l.empty = "Nothing saved yet. Paste an article's address above, or share a page to Readroom from your phone's browser."
 		}
 		if !l.scoped() {
-			l.title, l.tab, l.active = "All articles", "unread", "view:all"
+			l.title, l.tab, l.active = "All articles", "home", "view:all"
 		}
 	}
 	switch {
@@ -430,8 +430,34 @@ func (s *Server) viewTabs(ctx context.Context, l *listing) ([]viewTab, error) {
 	return tabs, nil
 }
 
+// homePage is where the reader opens: the categories to read by, not one list of
+// everything. Lists of everything still answer at /?view=unread and /?view=all.
+type homePage struct {
+	Notice  bool           // the place to say that feeds have stopped updating
+	Reading []*store.Entry // articles begun and not finished
+}
+
+func (s *Server) pageHome(w http.ResponseWriter, r *http.Request) {
+	sh, err := s.shell(r, "Home", "home", "home")
+	if err != nil {
+		s.webFail(w, err)
+		return
+	}
+	reading, err := s.Store.InProgress(r.Context(), 3)
+	if err != nil {
+		s.webFail(w, err)
+		return
+	}
+	sh.Page = homePage{Notice: true, Reading: reading}
+	s.render(w, "home", "layout.html", sh)
+}
+
 func (s *Server) pageEntries(w http.ResponseWriter, r *http.Request) {
 	ctx, q := r.Context(), r.URL.Query()
+	if len(q) == 0 {
+		s.pageHome(w, r)
+		return
+	}
 	l, err := s.listingFor(ctx, q)
 	if err != nil {
 		s.webFail(w, err)
@@ -505,6 +531,8 @@ func (s *Server) pageEntries(w http.ResponseWriter, r *http.Request) {
 		sh.Back = "/readlists"
 	case l.scoped():
 		sh.Back = "/browse"
+	case l.view == "unread" || l.view == "all":
+		sh.Back = "/" // everything at once is reached from Home, by its search
 	}
 	sh.Page = page
 	s.render(w, "entries", "layout.html", sh)

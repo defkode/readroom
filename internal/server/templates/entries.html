@@ -4,36 +4,7 @@
 
 {{define "content"}}{{with .Page}}
 {{/* What a search or a period changes is swapped in place while the form stays (see app.js): #lead, #views, #results and #menus. */}}
-<div id="lead">
-{{if and .Notice $.Broken}}
-{{/* Shown unless this exact set of outages was dismissed on this device (see app.js). */}}
-<div class="notice" id="outage" hidden data-key="{{range $.Broken}}{{.ID}}@{{deref .FailingSince}} {{end}}">
-  {{icon "alert"}}
-  <p>{{if eq (len $.Broken) 1}}A feed has{{else}}{{len $.Broken}} feeds have{{end}} stopped updating:
-    {{range $i, $f := $.Broken}}{{if $i}}, {{end}}<b>{{$f.Title}}</b> ({{brief $f.LastError}}, since {{shortDay $f.FailingSince}}){{end}}.
-    <a href="/feeds">Fix in Manage feeds</a></p>
-  <button class="iconbtn" data-action="dismiss-outage" aria-label="Dismiss" title="Dismiss">{{icon "close"}}</button>
-</div>
-{{end}}
-{{if .Reading}}
-{{/* Articles left half-read, on whichever device: one tap from going on. */}}
-<h2 class="section first">Continue reading</h2>
-<ul class="list reading">
-  {{range .Reading}}
-  <li class="split">
-    <a class="rowbtn" href="/entries/{{.ID}}">
-      <span class="body">
-        <span class="title">{{if .Title}}{{.Title}}{{else}}Untitled{{end}}</span>
-        <span class="sub">{{.Percent}}% read · {{.FeedTitle}}{{if .PositionAt}} · {{ago (deref .PositionAt)}}{{end}}</span>
-        <span class="progress" aria-hidden="true"><i style="width: {{.Percent}}%"></i></span>
-      </span>
-    </a>
-    <button class="iconbtn" data-action="forget-position" data-id="{{.ID}}" aria-label="Remove from Continue reading" title="Remove from Continue reading">{{icon "close"}}</button>
-  </li>
-  {{end}}
-</ul>
-{{end}}
-</div>
+{{template "lead" $}}
 {{if .Saved}}
 {{/* An address handed over by "Share" is saved at once (see app.js). */}}
 <form class="card row" data-action="save-article"{{if .SaveURL}} data-auto{{end}}>

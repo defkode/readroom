@@ -22,6 +22,7 @@
 <body class="{{if eq .Tab "login"}}bare{{end}}{{if .Reader}} reader{{end}}">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-unread" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></symbol>
   <symbol id="i-all" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5l2.95 5.98 6.6.96-4.78 4.65 1.13 6.57L12 17.56l-5.9 3.1 1.13-6.57L2.45 9.44l6.6-.96z"/></symbol>
   <symbol id="i-rss" viewBox="0 0 24 24"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.4" fill="currentColor"/></symbol>
@@ -85,7 +86,7 @@
 
 {{if and (ne .Tab "login") (not .Reader)}}
 <nav class="tabbar" aria-label="Sections">
-  <a href="/" class="{{if eq .Tab "unread"}}on{{end}}">{{icon "unread"}}<span>Unread</span>{{if .Unread}}<b>{{.Unread}}</b>{{end}}</a>
+  <a href="/" class="{{if eq .Tab "home"}}on{{end}}">{{icon "home"}}<span>Home</span>{{if .Unread}}<b>{{.Unread}}</b>{{end}}</a>
   <a href="/browse" class="{{if eq .Tab "browse"}}on{{end}}">{{icon "rss"}}<span>Feeds</span></a>
   <a href="/readlists" class="{{if eq .Tab "lists"}}on{{end}}">{{icon "lists"}}<span>Lists</span></a>
   <a href="/?view=starred" class="{{if eq .Tab "starred"}}on{{end}}">{{icon "star"}}<span>Starred</span></a>
@@ -185,8 +186,7 @@
 {{define "nav"}}
 <nav class="nav">
   <ul class="group">
-    <li><a href="/" class="{{if eq .Active "view:unread"}}on{{end}}">{{icon "unread"}}<span>Unread</span>{{if .Unread}}<b>{{.Unread}}</b>{{end}}</a></li>
-    <li><a href="/?view=all" class="{{if eq .Active "view:all"}}on{{end}}">{{icon "all"}}<span>All articles</span></a></li>
+    <li><a href="/" class="{{if eq .Active "home"}}on{{end}}">{{icon "home"}}<span>Home</span></a></li>
     <li><a href="/?view=starred" class="{{if eq .Active "view:starred"}}on{{end}}">{{icon "star"}}<span>Starred</span></a></li>
     {{with .Saved}}<li><a href="/?feed_id={{.ID}}" class="{{if eq $.Active (printf "feed:%d" .ID)}}on{{end}}">{{icon "saved"}}<span>Saved articles</span>{{if .Unread}}<b>{{.Unread}}</b>{{end}}</a></li>{{end}}
   </ul>
@@ -197,9 +197,9 @@
   </ul>
   {{end}}
   {{range .Groups}}
-  {{/* A category folds away; the name still leads to its articles, the rest of the line folds. */}}
+  {{/* A category is a row like any other, leading to its articles; only the arrow folds it. */}}
   <details open data-fold="category:{{.Category}}">
-    <summary><h2><a href="/?category={{.Category}}" class="{{if eq $.Active (printf "cat:%s" .Category)}}on{{end}}">{{if .Category}}{{.Category}}{{else}}Uncategorised{{end}}</a></h2>{{if .Unread}}<b>{{.Unread}}</b>{{end}}{{icon "chevron"}}</summary>
+    <summary><h2><a href="/?category={{.Category}}" class="{{if eq $.Active (printf "cat:%s" .Category)}}on{{end}}"><span>{{if .Category}}{{.Category}}{{else}}Uncategorised{{end}}</span>{{if .Unread}}<b>{{.Unread}}</b>{{end}}</a></h2>{{icon "chevron"}}</summary>
     <ul class="group">
       {{range .Feeds}}<li><a href="/?feed_id={{.ID}}" class="{{if eq $.Active (printf "feed:%d" .ID)}}on{{end}}{{if .Broken}} err{{end}}">{{icon "rss"}}<span>{{.Title}}</span>{{if .Unread}}<b>{{.Unread}}</b>{{end}}</a></li>{{end}}
     </ul>
@@ -272,4 +272,38 @@
   </form>
   <form method="dialog"><button class="btn quiet wide">Done</button></form>
 </dialog>
+{{end}}
+
+{{/* What leads a page of the whole collection: feeds that stopped updating, and articles left half-read. "." is the shell. */}}
+{{define "lead"}}
+<div id="lead">
+{{if and .Page.Notice .Broken}}
+{{/* Shown unless this exact set of outages was dismissed on this device (see app.js). */}}
+<div class="notice" id="outage" hidden data-key="{{range .Broken}}{{.ID}}@{{deref .FailingSince}} {{end}}">
+  {{icon "alert"}}
+  <p>{{if eq (len .Broken) 1}}A feed has{{else}}{{len .Broken}} feeds have{{end}} stopped updating:
+    {{range $i, $f := .Broken}}{{if $i}}, {{end}}<b>{{$f.Title}}</b> ({{brief $f.LastError}}, since {{shortDay $f.FailingSince}}){{end}}.
+    <a href="/feeds">Fix in Manage feeds</a></p>
+  <button class="iconbtn" data-action="dismiss-outage" aria-label="Dismiss" title="Dismiss">{{icon "close"}}</button>
+</div>
+{{end}}
+{{if .Page.Reading}}
+{{/* Articles left half-read, on whichever device: one tap from going on. */}}
+<h2 class="section first">Continue reading</h2>
+<ul class="list reading">
+  {{range .Page.Reading}}
+  <li class="split">
+    <a class="rowbtn" href="/entries/{{.ID}}">
+      <span class="body">
+        <span class="title">{{if .Title}}{{.Title}}{{else}}Untitled{{end}}</span>
+        <span class="sub">{{.Percent}}% read · {{.FeedTitle}}{{if .PositionAt}} · {{ago (deref .PositionAt)}}{{end}}</span>
+        <span class="progress" aria-hidden="true"><i style="width: {{.Percent}}%"></i></span>
+      </span>
+    </a>
+    <button class="iconbtn" data-action="forget-position" data-id="{{.ID}}" aria-label="Remove from Continue reading" title="Remove from Continue reading">{{icon "close"}}</button>
+  </li>
+  {{end}}
+</ul>
+{{end}}
+</div>
 {{end}}
