@@ -1,7 +1,7 @@
 # Readroom — specification
 
 What Readroom is, how it behaves, and why it is built this way. This document describes the state of
-the code as of 2026-11-16; the README remains the quick start and API reference.
+the code as of 2026-11-29; the README remains the quick start and API reference.
 
 ## 1. Purpose
 

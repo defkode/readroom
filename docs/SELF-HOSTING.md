@@ -477,4 +477,4 @@ For anything else, `docker compose logs -f app` shows what the server is doing, 
 `READROOM_LOG: debug` under `environment` makes it log every request.
 
 To start again from an empty reader without reinstalling: **Manage feeds → Collection → Reset
-database**. It deletes every feed and article; the token and the settings above stay.
+database**, and type `reset` to confirm. It deletes every feed and article; the token and the settings above stay.
