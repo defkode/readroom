@@ -15,7 +15,12 @@ A small self-hosted RSS/Atom reader. One static Go binary, one SQLite file.
 
 What it does and why it is built this way: [`docs/SPEC.md`](docs/SPEC.md).
 
+Running your own, step by step and with pictures — trying it on your own computer first, installing
+it, HTTPS, the app on your phone, backups, updates: [`docs/SELF-HOSTING.md`](docs/SELF-HOSTING.md).
+
 ## Run
+
+The short version; [the guide](docs/SELF-HOSTING.md) is the long one.
 
 ```sh
 echo "READROOM_TOKEN=$(openssl rand -hex 24)" > .env

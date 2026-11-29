@@ -539,6 +539,10 @@ token: `Authorization: Bearer <token>` for the API, a cookie set by the login pa
 
 ## 7. Deployment
 
+- **The guide** for someone running their own is [`SELF-HOSTING.md`](SELF-HOSTING.md): trying the
+  binary locally, installing from the published image, HTTPS, installing the web app, backing up and
+  restoring, updating, and what to do when something is wrong. Its screenshots (`docs/img`) show an
+  instance filled with invented feeds, never the owner's.
 - **Image:** multi-stage build to a distroless static image, about 32 MB, around 16 MB of RAM idle.
 - **An example installation** is `deploy/tailscale-compose.yaml`: the app plus its own Tailscale
   node, reachable only inside the tailnet over HTTPS, with no port published on the host. Where and

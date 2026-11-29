@@ -3,7 +3,10 @@
 Readroom is the owner's personal self-hosted RSS/Atom reader: one Go binary, one SQLite file.
 **Read `docs/SPEC.md` first** — it holds what the app does, every design decision with its reason, the
 known limitations and the backlog. `README.md` is the quick start and API reference. Keep both current
-when behaviour changes; add new decisions to the table in SPEC §8.
+when behaviour changes; add new decisions to the table in SPEC §8. `docs/SELF-HOSTING.md` is the
+step-by-step guide for someone running their own instance, with screenshots in `docs/img` (of
+invented feeds, never the owner's): keep it current too when installation, settings or what its
+pictures show changes.
 
 ## How to work here
 
