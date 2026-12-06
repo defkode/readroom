@@ -641,6 +641,7 @@ token: `Authorization: Bearer <token>` for the API, a cookie set by the login pa
 | Home lists the categories; the top-level Unread and All articles links are gone | the owner never used one list of everything ("chaos") and wants to ask "what is new in AI?", "in Ruby?"; a category was already a list with tabs, search and period, but its name looked like a heading, so it now looks and behaves like a row |
 | The AI summary appears only in the reader: not in EPUB, Markdown or print | it is a machine's aid for deciding what to read, not part of the article; an export or a printout should be the author's text alone |
 | The player's clock shows listening time (recording time ÷ speed); its slider fill ends under the thumb | at 1.25× a 21-minute recording takes 17, and a native range showed progress at 0:00 and at the end |
+| Every pull request runs `go vet` and `go test` (`.github/workflows/ci.yml`), whatever files it touches | `main` is protected and changes arrive by pull request, so the tests should answer there instead of only after the merge, when `image.yml` would refuse to publish; documentation-only changes are not skipped so the check can be made required |
 | Testing phase: preview locally, deploy and commit only on request | the instance in use keeps a stable version while the UI is being tried out |
 
 ## 9. Known limitations and open questions

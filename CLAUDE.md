@@ -38,6 +38,8 @@ hardware, address, deployed version or model names. That lives in the owner's pr
 this repository; update it there after a deployment, and keep such details out of code comments,
 documents and commit messages here.
 
+`main` is protected: changes go in by pull request, and `.github/workflows/ci.yml` runs `go vet` and `go test` on each one.
+
 What the repository does say is how anyone gets a build: a push to `main` (when asked), unless only
 documentation changed, makes `.github/workflows/image.yml` run the tests and publish
 `ghcr.io/defkode/readroom:latest` plus `:sha-<commit>`, and then the bare binaries for worker
