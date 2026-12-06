@@ -480,7 +480,13 @@ body.reader #player, body.bare #player { bottom: 0; padding-bottom: var(--safe-b
 #player .rate { min-width: 46px; padding: 5px 0; border: 0; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-size: .78rem; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; }
 #player .close { width: 40px; height: 40px; color: var(--muted); }
 #player .close .icon { width: 18px; height: 18px; }
-#player .seek { grid-column: 1 / -1; width: 100%; height: 18px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+/* The fill is drawn up to the thumb's centre, so at 0 it hides behind the thumb and at the end it
+   ends at the thumb's edge: the native range with accent-color showed progress at both ends. */
+#player .seek { --pos: 0; --thumb: 14px; grid-column: 1 / -1; width: 100%; height: 18px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; appearance: none; -webkit-appearance: none; cursor: pointer; }
+#player .seek::-webkit-slider-runnable-track { height: 6px; border-radius: 99px; background: linear-gradient(to right, var(--accent) calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--pos)), var(--sep) 0); }
+#player .seek::-moz-range-track { height: 6px; border-radius: 99px; background: linear-gradient(to right, var(--accent) calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--pos)), var(--sep) 0); }
+#player .seek::-webkit-slider-thumb { -webkit-appearance: none; width: var(--thumb); height: var(--thumb); margin-top: -4px; border: 0; border-radius: 50%; background: var(--accent); }
+#player .seek::-moz-range-thumb { width: var(--thumb); height: var(--thumb); border: 0; border-radius: 50%; background: var(--accent); }
 @media (max-width: 430px) { #player .time { display: none; } } /* the title needs the room; the slider still shows how far in */
 
 /* ---- toast -------------------------------------------------------------- */

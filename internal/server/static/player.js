@@ -62,6 +62,7 @@
     const seek = bar.querySelector('.seek');
     seek.oninput = () => {
       if (isFinite(audio.duration)) audio.currentTime = seek.value / 1000 * audio.duration;
+      seek.style.setProperty('--pos', seek.value / 1000);
     };
   };
 
@@ -74,11 +75,16 @@
       button.innerHTML = icon(state);
       button.setAttribute('aria-label', audio.paused ? 'Play' : 'Pause');
     }
-    bar.querySelector('.time').textContent = clock(audio.currentTime) + ' / ' + clock(audio.duration);
+    // Both times are in listening time: at 1.25× a 21-minute recording takes 17 minutes.
+    const speed = audio.playbackRate || 1;
+    // At the very end the position can fall a fraction short of the length: show it as the end.
+    const at = audio.ended || audio.duration - audio.currentTime < 0.5 ? audio.duration : audio.currentTime;
+    bar.querySelector('.time').textContent = clock(at / speed) + ' / ' + clock(audio.duration / speed);
     bar.querySelector('.rate').textContent = audio.playbackRate + '×';
     const seek = bar.querySelector('.seek');
     if (document.activeElement !== seek || audio.paused) {
       seek.value = isFinite(audio.duration) && audio.duration ? audio.currentTime / audio.duration * 1000 : 0;
+      seek.style.setProperty('--pos', seek.value / 1000);
     }
   };
 
