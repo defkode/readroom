@@ -345,7 +345,7 @@ func TestFeedLifecycle(t *testing.T) {
 	epub, _ := io.ReadAll(a.call("GET", fmt.Sprintf("/api/v1/readlists/%d/export?format=epub", rl.ID), nil, nil).Body)
 	checkEPUB(t, epub)
 	md, _ := io.ReadAll(a.call("GET", fmt.Sprintf("/api/v1/readlists/%d/export?format=md", rl.ID), nil, nil).Body)
-	if !strings.Contains(string(md), "# Hello & welcome") || !strings.Contains(string(md), "> A greeting.") ||
+	if !strings.Contains(string(md), "# Hello & welcome") || strings.Contains(string(md), "A greeting.") ||
 		!strings.Contains(string(md), "]("+a.url+"/assets/"+sha) {
 		t.Fatalf("markdown export:\n%s", md)
 	}
@@ -525,8 +525,8 @@ func checkEPUB(t *testing.T, data []byte) {
 			}
 			if strings.HasPrefix(f.Name, "OEBPS/ch") {
 				chapters++
-				if !bytes.Contains(body, []byte(`src="img/`)) || !bytes.Contains(body, []byte("A greeting.")) {
-					t.Fatalf("epub chapter lacks embedded image or summary:\n%s", body)
+				if !bytes.Contains(body, []byte(`src="img/`)) || bytes.Contains(body, []byte("A greeting.")) {
+					t.Fatalf("epub chapter lacks embedded image or carries the AI summary:\n%s", body)
 				}
 			}
 		}

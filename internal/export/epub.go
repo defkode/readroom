@@ -52,7 +52,6 @@ func portable(a *store.Asset) (data []byte, ext string, ok bool) {
 const epubCSS = `body{font-family:serif;line-height:1.5;margin:0 4%}
 h1{font-size:1.5em;line-height:1.2;margin:1em 0 .3em}
 .meta{font-size:.85em;color:#555;margin:0 0 1.2em}
-.summary{border-left:3px solid #999;margin:0 0 1.5em;padding:.2em 0 .2em 1em;font-style:italic}
 img{max-width:100%;height:auto}
 pre{white-space:pre-wrap;font-size:.85em}
 blockquote{margin:1em 0 1em 1em;padding-left:1em;border-left:2px solid #bbb}`
@@ -128,15 +127,6 @@ func EPUB(ctx context.Context, w io.Writer, title string, entries []*store.Entry
 <html xmlns="http://www.w3.org/1999/xhtml"><head><meta charset="utf-8"/><title>` + xmlEsc(heading) +
 			`</title><link rel="stylesheet" type="text/css" href="style.css"/></head><body>` + "\n")
 		ch.WriteString(`<h1>` + xmlEsc(heading) + `</h1>` + "\n" + `<p class="meta">` + xmlEsc(meta) + `</p>` + "\n")
-		if e.Summary != "" {
-			ch.WriteString(`<div class="summary">`)
-			for _, para := range strings.Split(e.Summary, "\n") {
-				if para = strings.TrimSpace(para); para != "" {
-					ch.WriteString(`<p>` + xmlEsc(para) + `</p>`)
-				}
-			}
-			ch.WriteString("</div>\n")
-		}
 		ch.WriteString(body.String())
 		if e.URL != "" {
 			ch.WriteString("\n" + `<p class="meta">Source: <a href="` + xmlEsc(e.URL) + `">` + xmlEsc(e.URL) + `</a></p>`)
