@@ -599,7 +599,7 @@ body.reader #player, body.bare #player { bottom: 0; padding-bottom: var(--safe-b
   }
   body, body.reader { background: #fff; }
   .sidebar, .show-sidebar, .topbar, .tabbar, #player, #toast, dialog, .menu,
-  .article .status, .article .teaser, .article .audio, .neighbours, .content iframe { display: none !important; }
+  .article .status, .article .teaser, .article details.summary, .article .audio, .neighbours, .content iframe { display: none !important; }
   .main, body.reader .main { margin: 0; padding: 0; }
   main { padding: 0; }
   .article { max-width: none; padding: 0; }
@@ -609,7 +609,6 @@ body.reader #player, body.bare #player { bottom: 0; padding-bottom: var(--safe-b
   .article .source svg { flex: none; width: 25mm; height: 25mm; margin: -1.5mm; }
   .article .source p { min-width: 0; font-size: 8pt; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere; }
   .article .source b { display: block; margin-bottom: 1mm; font-size: 7pt; letter-spacing: .08em; text-transform: uppercase; color: var(--text); }
-  .article details.summary { break-inside: avoid; }
   .content h2, .content h3, .content h4 { break-after: avoid; }
   .content img, .content figure, .content pre, .content table, .content blockquote { break-inside: avoid; }
   .content p { orphans: 3; widows: 3; }

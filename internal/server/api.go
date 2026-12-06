@@ -670,7 +670,7 @@ func (s *Server) apiExportEntry(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, err)
 		return
 	}
-	// version=translation exports the article as translated: its title, summary
+	// version=translation exports the article as translated: its title
 	// and text, with everything else — images, source, dates — as in the original.
 	switch version := r.URL.Query().Get("version"); version {
 	case "", "original":

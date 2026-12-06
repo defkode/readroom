@@ -483,17 +483,18 @@ The paragraph rule is a heuristic and can misjudge unusually structured feeds.
 
 ### Export
 
-- **EPUB 3** for one article or a whole readlist (one chapter per article, with the summary, source
+- **EPUB 3** for one article or a whole readlist (one chapter per article, with the source
   link and embedded preserved images; WebP is converted to PNG; images that were never downloaded are
   left out).
 - **Markdown** with YAML front matter, for one article or a readlist.
+- **The AI summary is for the reader only:** it is left out of EPUB and Markdown and hidden when printing.
 - **A translated article exports in either language:** its Export sheet lists the translation and
   the original, each as EPUB and Markdown (`?version=translation` on the article's export). The
-  translation brings its title, summary and text; the EPUB is marked with its language. A readlist
+  translation brings its title and text; the EPUB is marked with its language. A readlist
   is exported in the original.
 - **Print:** printing an article from the browser (or saving it as a PDF) gives the article alone,
   in dark ink on white whatever the theme: no navigation, buttons, reading status, player or
-  offers. The AI summary stays if it is unfolded. In their place the page gains what paper lacks —
+  offers, and not the AI summary. In their place the page gains what paper lacks —
   a footer after the last line, with a QR code of the original's address and the address in full. The
   code is drawn by the server as inline SVG, so nothing is loaded from elsewhere. For the time of
   printing the page's title becomes a short name, the source and the headline's first sentence
@@ -638,6 +639,7 @@ token: `Authorization: Bearer <token>` for the API, a cookie set by the login pa
 | Feed settings ride in the OPML export as namespaced attributes, not in a format of our own | the owner moved their feeds to a second instance and lost every per-feed switch; OPML is extensible this way, and the file stays a plain feed list for any other reader |
 | Reset database asks for the word "reset" to be typed, in the sheet and in the API | the one action that destroys everything should not be one stray tap or one mistyped request away; the owner wanted it for starting a trial instance over |
 | Home lists the categories; the top-level Unread and All articles links are gone | the owner never used one list of everything ("chaos") and wants to ask "what is new in AI?", "in Ruby?"; a category was already a list with tabs, search and period, but its name looked like a heading, so it now looks and behaves like a row |
+| The AI summary appears only in the reader: not in EPUB, Markdown or print | it is a machine's aid for deciding what to read, not part of the article; an export or a printout should be the author's text alone |
 | Testing phase: preview locally, deploy and commit only on request | the instance in use keeps a stable version while the UI is being tried out |
 
 ## 9. Known limitations and open questions

@@ -31,12 +31,6 @@ func Markdown(e *store.Entry, baseURL string) (string, error) {
 		fmt.Fprintf(&b, "url: %s\n", e.URL)
 	}
 	b.WriteString("---\n\n# " + e.Title + "\n\n")
-	if e.Summary != "" {
-		for _, line := range strings.Split(e.Summary, "\n") {
-			b.WriteString("> " + line + "\n")
-		}
-		b.WriteString("\n")
-	}
 	b.WriteString(strings.TrimSpace(body) + "\n")
 	return b.String(), nil
 }
